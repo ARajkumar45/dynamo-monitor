@@ -1,59 +1,58 @@
 name: Dynamo Task Monitor
 
-    on:
-      schedule:
-        - cron: "*/10 * * * *"
-      workflow_dispatch:
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
 
-    jobs:
-      check-tasks:
-        runs-on: ubuntu-latest
-        timeout-minutes: 6
+jobs:
+  check-tasks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
 
-        steps:
-          - name: Checkout
-            uses: actions/checkout@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-          - name: Set up Python
-            uses: actions/setup-python@v5
-            with:
-              python-version: "3.11"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-          - name: Cache pip
-            uses: actions/cache@v4
-            with:
-              path: ~/.cache/pip
-              key: pip-${{ hashFiles('requirements.txt') }}
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ hashFiles('requirements.txt') }}
 
-          - name: Cache Playwright
-            uses: actions/cache@v4
-            with:
-              path: ~/.cache/ms-playwright
-              key: playwright-chromium-v2
+      - name: Cache Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-v2
 
-          - name: Install dependencies
-            run: |
-              pip install -r requirements.txt
-              playwright install chromium --with-deps
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          playwright install chromium --with-deps
 
-          - name: Restore task state
-            uses: actions/cache@v4
-            with:
-              path: seen_tasks.json
-              key: dynamo-state-${{ github.run_id }}
-              restore-keys: |
-                dynamo-state-
+      - name: Restore task state
+        uses: actions/cache@v4
+        with:
+          path: seen_tasks.json
+          key: dynamo-state-${{ github.run_id }}
+          restore-keys: |
+            dynamo-state-
 
-          - name: Check for new tasks
-            env:
-              HANDSHAKE_SESSION: ${{ secrets.HANDSHAKE_SESSION }}
-              NTFY_TOPIC:        ${{ secrets.NTFY_TOPIC }}
-            run: python monitor.py
+      - name: Check for new tasks
+        env:
+          HANDSHAKE_SESSION: ${{ secrets.HANDSHAKE_SESSION }}
+          NTFY_TOPIC:        ${{ secrets.NTFY_TOPIC }}
+        run: python monitor.py
 
-          - name: Save task state
-            if: always()
-            uses: actions/cache@v4
-            with:
-              path: seen_tasks.json
-              key: dynamo-state-${{ github.run_id }}
-    
+      - name: Save task state
+        if: always()
+        uses: actions/cache@v4
+        with:
+          path: seen_tasks.json
+          key: dynamo-state-${{ github.run_id }}
