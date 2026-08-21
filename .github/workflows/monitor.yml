@@ -1,8 +1,8 @@
-name: Dynamo Task Monitor
+﻿name: Dynamo Task Monitor v2
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 9-23 * * *"
   workflow_dispatch:
 
 jobs:
@@ -36,13 +36,13 @@ jobs:
           pip install -r requirements.txt
           playwright install chromium --with-deps
 
-      - name: Restore task state
+      - name: Restore baseline screenshot
         uses: actions/cache@v4
         with:
-          path: seen_tasks.json
-          key: dynamo-state-${{ github.run_id }}
+          path: baseline.png
+          key: dynamo-baseline-${{ github.run_id }}
           restore-keys: |
-            dynamo-state-
+            dynamo-baseline-
 
       - name: Check for new tasks
         env:
@@ -50,9 +50,9 @@ jobs:
           NTFY_TOPIC:        ${{ secrets.NTFY_TOPIC }}
         run: python monitor.py
 
-      - name: Save task state
+      - name: Save baseline screenshot
         if: always()
         uses: actions/cache@v4
         with:
-          path: seen_tasks.json
-          key: dynamo-state-${{ github.run_id }}
+          path: baseline.png
+          key: dynamo-baseline-${{ github.run_id }}
